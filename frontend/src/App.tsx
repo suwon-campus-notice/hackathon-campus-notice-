@@ -28,12 +28,36 @@ import { GoalDeletePage } from './pages/todos/GoalDeletePage'
 import { GoalFormPage } from './pages/todos/GoalFormPage'
 import { TodoDetailPage } from './pages/todos/TodoDetailPage'
 import { TodoListPage } from './pages/todos/TodoListPage'
-import { useStore } from './store'
+import { Notice } from './components/ui'
+import { dismissError, useStore } from './store'
 
-/** 서버에서 팀 데이터를 처음 받을 때까지 잠깐 기다린다 (서버가 없으면 바로 지나간다) */
+/** 서버 확인·로그인 상태 조회가 끝날 때까지 기다린다 */
 function ReadyGate({ children }: { children: ReactNode }) {
   const ready = useStore((s) => s.ready)
-  return ready ? <>{children}</> : <p className="m-0 p-6 text-center text-sm text-muted">팀 데이터를 불러오는 중…</p>
+  if (!ready) {
+    return (
+      <div className="flex min-h-dvh items-center justify-center text-sm text-muted" role="status">
+        불러오는 중이에요…
+      </div>
+    )
+  }
+  return <>{children}</>
+}
+
+/** 서버 연결 오류 같은 안내를 화면 위에 띄운다 */
+function ErrorBanner() {
+  const error = useStore((s) => s.error)
+  if (!error) return null
+  return (
+    <div role="alert" className="fixed inset-x-0 top-0 z-50 mx-auto flex max-w-md items-start gap-2 p-3">
+      <Notice tone="warn">
+        <span className="block">{error}</span>
+        <button type="button" onClick={dismissError} className="mt-1 min-h-11 text-sm font-medium underline">
+          닫기
+        </button>
+      </Notice>
+    </div>
+  )
 }
 
 /** 로그인하지 않았으면 로그인 화면으로 보낸다 */
@@ -51,6 +75,7 @@ export default function App() {
     <HashRouter>
       <OfflineGate>
       <ReadyGate>
+      <ErrorBanner />
       <Routes>
         <Route path="/" element={<Navigate to="/teams" replace />} />
         <Route path="/login" element={<LoginPage />} />

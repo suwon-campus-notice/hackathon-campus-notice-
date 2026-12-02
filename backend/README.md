@@ -15,46 +15,106 @@ Coetus의 서비스 로직과 자체 REST API를 관리할 공간입니다. API�
 
 Python FastAPI 기반 REST API와 PostgreSQL(Supabase) 연동을 계획하며, 배포는 Render를 검토합니다. 기술 스택과 인증 방식 등 세부 설계는 미확정입니다. 데이터베이스 설계 자료는 `database/`, API 명세는 `docs/`에서 관리할 예정입니다.
 
-현재 서버·API 엔드포인트·외부 서비스 연결은 구현하지 않았습니다. 담당 업무 확정 후 하위 디렉터리와 개발 파일을 추가하며, 설치·실행 명령어는 환경 구성 후 작성합니다. 팀원 모집·공개 모집글·지원자 매칭은 개발 범위에서 제외합니다.
+## 현재 상태
 
-## 테스트 서버 (여러 기기에서 같은 데이터 보기)
+**1차(가입·로그인, 팀, 시간표, 공통 공강)와 2차(회의 투표·확정, 목표·할 일)가 구현되어 있습니다.** 팀원 모집·공개 모집글·지원자 매칭은 개발 범위에서 제외합니다.
 
-정식 백엔드 전에, 프런트 화면을 여러 기기에서 함께 써 보기 위한 **최소 서버**입니다. `backend/app/main.py` 하나이며 다음만 합니다.
+- API 목록과 요청·응답 예시: [`docs/API_SPEC.md`](../docs/API_SPEC.md) (서버를 켜면 `/docs` 에서도 볼 수 있음)
+- 구현: FastAPI + SQLAlchemy + SQLite. 서버 하나가 API(`api/...`)와 화면(`frontend/dist`)을 함께 제공합니다. 밖에서 열리는 포트가 6000번 하나뿐이라서입니다.
+- DB 파일: `backend/data/coetus.db` (`~/work` 안이라 서버를 꺼도 남고, GitHub 에는 올라가지 않음)
 
-- `frontend/dist`(빌드한 화면)와 `/api`를 한 프로세스(6000 포트)로 서빙
-- 앱 상태(사용자·팀·시간표·투표·회의·목표·할 일·계정)를 `backend/data/state.json` 한 문서로 보관 (Git 추적 제외)
-- 동시 수정은 `version`으로 처리: `PUT /api/state`의 `base`가 현재 version과 다르면 409와 최신 문서를 돌려주고, 프런트가 최신 문서 위에 자기 변경을 다시 적용해 보냅니다
+## 폴더 구조
 
-규칙(과반 판정, 시간표 겹침, 권한 등)은 프런트의 `src/store`가 그대로 담당하고, 서버는 문서를 보관·배포만 합니다. 정식 설계(PostgreSQL, 서버 측 인증, 비밀번호 해시)와는 별개이며, 이 테스트 서버는 비밀번호를 문서 안에 그대로 두므로 테스트 외 용도로 쓰면 안 됩니다.
-
-```bash
-cd frontend && npm install && npm run build      # 화면 빌드 (dist/)
-cd ../backend && pip install -r requirements.txt
-python -m uvicorn app.main:app --host 0.0.0.0 --port 6000
-# 화면: http://localhost:6000/   API 문서: http://localhost:6000/api/docs
+```text
+backend/
+├── app/
+│   ├── main.py          서버 시작점 (API + 화면 파일 제공 + /docs)
+│   ├── config.py        설정값 모음 ((임의) 값은 여기서 확인, 바꿀 때는 .env 사용)
+│   ├── db.py            DB 연결
+│   ├── models.py        DB 표 (users, sessions, attempts, teams, team_members, invites, timetable_entries, votes, vote_options, ballots, meetings, goals, todos)
+│   ├── security.py      비밀번호 해시, 로그인 세션, 시도 횟수 제한
+│   ├── errors.py        오류 응답 형식 {code, message}
+│   ├── routers/         auth, teams, timetable, availability, schedule(투표·회의), todos(목표·할 일)
+│   └── services/
+│       ├── availability.py   공통 공강 계산 (프론트 lib/availability.ts 와 같은 결과)
+│       └── vote.py           투표 판정 (프론트 lib/vote.ts 와 같은 결과)
+├── scripts/
+│   ├── start.sh / stop.sh    서버 켜기 / 끄기
+│   └── seed_demo.py          시연용 가짜 데이터 넣기
+├── tests/               서버 테스트
+├── requirements.txt     필요한 파이썬 패키지
+└── .env.example         설정값 예시
 ```
 
-| 요청 | 설명 |
-| --- | --- |
-| `GET /api/health` | 동작 확인, 현재 version |
-| `GET /api/state?since=<version>` | 문서 받기. version이 같으면 `unchanged` |
-| `PUT /api/state` `{base, state}` | 문서 저장. base가 다르면 409 + 최신 문서 |
-| `POST /api/reset` | 문서 비우기 → 다음 접속한 기기가 예시 데이터를 다시 올림 |
+## 처음 설치
 
-예시 계정은 `frontend/src/mocks/seed.ts`와 같습니다 (`jinwoo` / `1234`, `minsu` / `1234`).
+```bash
+cd ~/work/hackathon-campus-notice-/backend
+pip install -r requirements.txt            # 한 번만 (~/.local 에 설치되어 서버를 꺼도 남음)
+cp .env.example .env                       # 그리고 .env 안의 PUBLIC_BASE_URL 을 내 공개 주소로 고친다
+cd ../frontend && npm install && npm run build   # 화면 만들기 → frontend/dist (없어도 API 는 동작, 안내 페이지가 보임)
+```
 
-### 테스트 계정 (한 사람씩 쓰기)
+`PUBLIC_BASE_URL` 은 서버마다 다릅니다. 로그인 쿠키 경로에 쓰이니 꼭 내 주소로 고치세요.
+- 양진우 서버(최종 배포): `https://ahnbi4.suwon.ac.kr:5400/262ac22016049/`
+- 개발·테스트: 각자 `https://ahnbi4.suwon.ac.kr:5400/<내 아이디>/`  (아이디 확인: `echo $JUPYTERHUB_USER`)
 
-서버가 예시 데이터에 **테스트 계정 5개와 테스트 팀 하나**를 덧붙입니다. 비밀번호는 모두 `1234`.
+## 서버 켜기 · 끄기
 
-| 아이디 | 이름 | 역할 |
-| --- | --- | --- |
-| `leader` | 팀장 | 테스트 팀 팀장 |
-| `member1` ~ `member4` | 팀원1 ~ 팀원4 | 테스트 팀 팀원 |
+```bash
+cd ~/work/hackathon-campus-notice-/backend
+bash scripts/start.sh      # 켜기 (이미 떠 있으면 끄고 다시 켬). 0.0.0.0:6000 에서 실행, 로그는 data/server.log
+bash scripts/stop.sh       # 끄기
+```
 
-- 테스트 계정은 **한 번에 한 사람만** 씁니다. 로그인할 때 `POST /api/lock/acquire`로 잠그고, 다른 사람이 쓰는 중이면 409("사용 중")로 막습니다. 로그인 화면의 계정 목록에 사용 중 여부가 보입니다.
-- 화면을 만지는 동안 30초마다 `POST /api/lock/heartbeat`를 보내고, **10분 동안 활동이 없으면** 기기에서 자동 로그아웃되고 서버 잠금도 풀려 다음 사람이 쓸 수 있습니다. 로그아웃하면 바로 풀립니다(`POST /api/lock/release`).
-- **초기화**: `POST /api/test-reset` `{password}` — 암호가 맞으면 테스트 계정·테스트 팀(시간표, 투표, 회의, 목표, 할 일)만 예시 상태로 되돌리고 잠금을 모두 풉니다. **회원가입한 일반 계정과 그 팀은 건드리지 않습니다.** 로그인 화면 아래 "테스트 계정·팀 초기화"에서도 할 수 있습니다. 암호는 `backend/app/main.py`의 `TEST_RESET_PASSWORD`.
-- `GET /api/test-accounts`: 테스트 계정 목록과 사용 중 여부(로그인 화면용).
+- 켠 뒤 `https://ahnbi4.suwon.ac.kr:5400/<내 아이디>/` 로 접속합니다. API 문서는 같은 주소 뒤에 `docs`.
+- 화면(`frontend/dist`)을 새로 빌드했으면 서버를 다시 켜야 반영됩니다.
+- 수동으로 켜려면: `python -m uvicorn app.main:app --host 0.0.0.0 --port 6000` (`backend/` 에서). `127.0.0.1` 로 켜면 밖에서 안 보입니다.
+- `Port 6000 is not available` 이 뜨면 이미 떠 있는 것이니 `pkill -f uvicorn` 후 다시 켭니다. (`scripts/start.sh` 는 이 과정을 자동으로 합니다.)
 
-테스트용이므로 API에 인증이 없고 비밀번호가 문서에 그대로 있습니다. 정식 백엔드에서는 서버 측 인증으로 바꿔야 합니다.
+### 서버가 꺼졌을 때 (발표·시연 전에 꼭 할 것)
+서버는 **최대 3일**이면 자동으로 꺼지고, **3시간 동안 활동이 없어도** 꺼집니다. 다시 켜면 데이터(`backend/data`)는 그대로 남아 있습니다.
+1. 실습 서버에 로그인해서 서버를 켠다.
+2. 터미널에서 `cd ~/work/hackathon-campus-notice-/backend && bash scripts/start.sh`
+3. 공개 주소로 접속해 확인한다.
+
+## 시연용 가짜 데이터
+
+```bash
+cd ~/work/hackathon-campus-notice-/backend
+python -m scripts.seed_demo            # 비어 있을 때만 넣음
+python -m scripts.seed_demo --reset    # 주의: DB 를 전부 지우고 다시 넣음
+```
+
+모두 가짜입니다. 아이디 `jinwoo` `minsu` `jihoon` `seoyeon` `haneul`, 비밀번호는 모두 `1234`, 비밀번호 찾기 답은 `jinwoo`=제주, `minsu`=민수, 나머지=테스트. 공개 주소는 로그인 없이 누구나 접속하므로 **실제 이름·학번·비밀번호를 넣지 마세요.**
+
+## 테스트
+
+```bash
+cd ~/work/hackathon-campus-notice-/backend
+python -m pytest -q
+```
+공통 공강 계산은 프론트 `lib/availability.test.ts` 케이스를 옮겨 같은 결과인지 확인합니다. 테스트는 임시 DB 를 쓰므로 실제 데이터에 영향이 없습니다.
+
+## GitHub 로 합치는 방법
+
+각자 자기 서버에서 개발 → GitHub 에서 합침 → 양진우 서버에서 받아서 실행합니다.
+
+```bash
+# 내 서버: 작업 후 (개인 브랜치에서. main/develop 에 직접 올리지 않기)
+git status                                  # 올라갈 파일 확인 (.env, DB 파일, node_modules, dist 는 없어야 함)
+git add <파일들> && git commit -m "설명"
+git push origin feature/이름
+# GitHub 에서 feature/이름 → develop 으로 Pull Request 를 만들고 검토 후 Merge
+
+# 양진우 서버: 합쳐진 코드를 받아 다시 켜기
+cd ~/work/hackathon-campus-notice- && git checkout develop && git pull
+pip install -r backend/requirements.txt     # 패키지가 바뀌었을 때
+cd frontend && npm install && npm run build && cd ..   # 화면 코드가 바뀌었을 때
+cd backend && bash scripts/start.sh
+```
+`backend/.env` 는 서버마다 따로 두는 파일이라 GitHub 에 올라가지 않습니다. 새 서버에서는 `cp .env.example .env` 후 `PUBLIC_BASE_URL` 을 고치세요.
+
+## 임의로 정한 설정
+
+`app/config.py` 에 모여 있고, `backend/.env` 에 같은 이름(대문자)으로 적으면 바뀝니다. 목록과 현재 값은 [`docs/API_SPEC.md`](../docs/API_SPEC.md) 5번을 보세요.
