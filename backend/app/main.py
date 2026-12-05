@@ -82,5 +82,10 @@ def frontend(path: str):
     target = (dist / path).resolve()
     # dist 밖의 파일은 절대 내보내지 않는다 (../ 방지)
     if path and target.is_file() and dist in target.parents:
+        # 서비스 워커는 브라우저가 항상 최신판을 확인해야 업데이트가 반영된다
+        if target.name == "sw.js":
+            return FileResponse(target, headers={"Cache-Control": "no-cache"})
+        if target.suffix == ".webmanifest":
+            return FileResponse(target, media_type="application/manifest+json")
         return FileResponse(target)
-    return FileResponse(index)
+    return FileResponse(index, headers={"Cache-Control": "no-cache"})

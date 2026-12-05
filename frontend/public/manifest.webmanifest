@@ -1,0 +1,17 @@
+{
+  "name": "Coetus - 팀플 일정 조율",
+  "short_name": "Coetus",
+  "description": "수원대 공강 기반 팀플 일정 조율",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fafbfc",
+  "theme_color": "#2f5fd0",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
