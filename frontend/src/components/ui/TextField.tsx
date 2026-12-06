@@ -20,7 +20,7 @@ function FieldShell({ label, error, hint, children }: FieldShellProps) {
       </label>
       {children({ id, describedBy, invalid: Boolean(error) })}
       {error ? (
-        <span id={msgId} role="alert" className="text-[13px] font-medium text-danger">
+        <span id={msgId} role="alert" className="text-[0.95rem] font-medium text-danger">
           {error}
         </span>
       ) : hint ? (

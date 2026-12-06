@@ -80,7 +80,7 @@ export function TimetableManualPage() {
             const range = formatRange(en.day, en.start, en.end)
             return (
               <div key={en.id} className="flex min-h-14 items-center gap-3 rounded-control border border-line bg-surface pl-4 pr-1">
-                <span className="text-[15px] font-medium">{range}</span>
+                <span className="text-[1.05rem] font-medium">{range}</span>
                 <Chip tone="neutral">{en.kind === 'class' ? '수업' : '활동 불가'}</Chip>
                 <button
                   type="button"
@@ -117,7 +117,7 @@ export function TimetableManualPage() {
             />
           </div>
           {message && (
-            <span id={errorId} role="alert" className="text-[13px] font-medium text-danger">
+            <span id={errorId} role="alert" className="text-[0.95rem] font-medium text-danger">
               {message}
             </span>
           )}

@@ -81,8 +81,8 @@ export function TodoListPage() {
                       className="flex min-h-14 items-center gap-3 rounded-card border border-line bg-surface p-3.5 text-ink no-underline"
                     >
                       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                        <span className="text-[15px] font-medium">{t.title}</span>
-                        <span className="text-[13px] text-muted">
+                        <span className="text-[1.05rem] font-medium">{t.title}</span>
+                        <span className="text-[0.95rem] text-muted">
                           {t.assigneeId === me.id ? '나' : userName(s, t.assigneeId)} · 마감 {formatDue(t.due)}
                         </span>
                       </span>

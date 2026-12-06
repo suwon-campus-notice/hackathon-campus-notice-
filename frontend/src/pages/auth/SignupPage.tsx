@@ -82,7 +82,7 @@ export function SignupPage() {
               </Button>
             </div>
             {idCheck === 'ok' && (
-              <p role="status" className="m-0 text-[13px] font-medium text-accent-ink">
+              <p role="status" className="m-0 text-[0.95rem] font-medium text-accent-ink">
                 사용할 수 있는 아이디예요.
               </p>
             )}
