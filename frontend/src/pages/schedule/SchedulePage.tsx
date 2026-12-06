@@ -124,7 +124,7 @@ export function SchedulePage() {
 
         <Link
           to={`${base}/availability`}
-          className="flex min-h-[52px] items-center justify-between rounded-control border border-line bg-surface px-4 text-[15px] font-medium text-ink no-underline"
+          className="flex min-h-[52px] items-center justify-between rounded-control border border-line bg-surface px-4 text-[1.05rem] font-medium text-ink no-underline"
         >
           <span>공통 가능 시간 보기</span>
           <span aria-hidden="true" className="text-muted">

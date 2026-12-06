@@ -3,6 +3,13 @@
 /* Coetus 디자인 규칙: 흰 바탕 + 파랑 하나. 바쁜 시간은 회색, 함께 가능한 시간은 파랑. */
 @theme {
   --font-sans: 'Noto Sans KR', system-ui, sans-serif;
+  /* 글자가 작게 보이지 않도록 기본 작은 글자 크기를 키운다 */
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.25rem;
+  --text-sm: 1rem;
+  --text-sm--line-height: 1.5rem;
+  --text-base: 1.1rem;
+  --text-base--line-height: 1.6rem;
 
   --color-ground: #fafbfc;
   --color-surface: #ffffff;
@@ -34,6 +41,11 @@ html,
 body,
 #root {
   min-height: 100dvh;
+}
+
+/* 폰 화면이 넓거나 확대되어 보여도 화면 비율에 맞게 글자·여백이 같이 커진다 (rem 기준) */
+html {
+  font-size: clamp(16px, 4.4vw, 30px);
 }
 
 body {

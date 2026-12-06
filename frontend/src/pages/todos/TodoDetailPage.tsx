@@ -53,7 +53,7 @@ export function TodoDetailPage() {
           <Card>
             <dl className="m-0 flex flex-col gap-3">
               {info.map(([k, v]) => (
-                <div key={k} className="flex justify-between gap-3 text-[15px]">
+                <div key={k} className="flex justify-between gap-3 text-[1.05rem]">
                   <dt className="text-muted">{k}</dt>
                   <dd className="m-0 font-medium">{v}</dd>
                 </div>
@@ -65,7 +65,7 @@ export function TodoDetailPage() {
             {STEPS.map((st, i) => (
               <li key={st} aria-current={i === current ? 'step' : undefined} className="flex flex-1 flex-col gap-1.5">
                 <span className={cx('h-1.5 rounded-full', i <= current ? 'bg-accent' : 'bg-line')} />
-                <span className={cx('text-center text-[13px]', i === current ? 'font-bold text-accent-ink' : 'text-muted')}>
+                <span className={cx('text-center text-[0.95rem]', i === current ? 'font-bold text-accent-ink' : 'text-muted')}>
                   {TODO_STATUS_LABELS[st]}
                 </span>
               </li>
@@ -92,7 +92,7 @@ export function TodoDetailPage() {
                 <h2 id="note-title" className="m-0 text-base font-bold">
                   수행 내용
                 </h2>
-                <p className="m-0 min-h-14 whitespace-pre-wrap rounded-control border border-line bg-surface p-3.5 text-[15px] leading-relaxed text-ink-2">
+                <p className="m-0 min-h-14 whitespace-pre-wrap rounded-control border border-line bg-surface p-3.5 text-[1.05rem] leading-relaxed text-ink-2">
                   {todo.note || '아직 적은 내용이 없어요.'}
                 </p>
               </>

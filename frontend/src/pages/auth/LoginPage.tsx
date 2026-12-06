@@ -31,8 +31,8 @@ export function LoginPage() {
     <Screen>
       <div className="flex flex-1 flex-col justify-center gap-10 px-6 py-10">
         <div className="flex flex-col gap-2">
-          <h1 className="m-0 text-[32px] font-bold tracking-tight text-accent">Coetus</h1>
-          <p className="m-0 text-[15px] text-muted">팀플 시간을 한곳에서 맞춰요.</p>
+          <h1 className="m-0 text-[3rem] font-bold tracking-tight text-accent">Coetus</h1>
+          <p className="m-0 text-[1.25rem] text-muted">팀플 시간을 한곳에서 맞춰요.</p>
         </div>
 
         <form onSubmit={submit} className="flex flex-col gap-4">
@@ -53,7 +53,7 @@ export function LoginPage() {
             {...errorProps}
           />
           {failed && (
-            <p role="alert" className="m-0 text-[13px] font-medium text-danger">
+            <p role="alert" className="m-0 text-[0.95rem] font-medium text-danger">
               아이디 또는 비밀번호가 맞지 않아요. 다시 확인해 주세요.
             </p>
           )}
