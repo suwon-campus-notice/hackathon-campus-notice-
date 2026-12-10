@@ -14,7 +14,7 @@ dist/
 downloads/
 eggs/
 .eggs/
-lib/
+/lib/
 lib64/
 parts/
 sdist/
@@ -218,3 +218,23 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Frontend dependencies and generated artifacts
+node_modules/
+.vite/
+coverage/
+*.tsbuildinfo
+
+# Local environment variants (keep secret-free examples trackable)
+.env.*
+!.env.example
+!.env.*.example
+
+# Local deployment metadata
+.vercel/
+
+# Backend (Coetus)
+backend/data/
+*.db
+*.sqlite3
+frontend/dist/
