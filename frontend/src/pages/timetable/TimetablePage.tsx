@@ -107,7 +107,7 @@ export function TimetablePage() {
         />
 
         <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
-          <legend className="pb-1.5 text-[13px] font-medium text-ink-2">구분</legend>
+          <legend className="pb-1.5 text-[0.95rem] font-medium text-ink-2">구분</legend>
           <div className="flex gap-2">
             {(Object.keys(KIND_LABEL) as Kind[]).map((k) => (
               <label
@@ -129,7 +129,7 @@ export function TimetablePage() {
           <div className="grid grid-cols-[28px_repeat(7,minmax(0,1fr))]">
             <div />
             {DAY_LABELS.map((d) => (
-              <div key={d} className="py-2 text-center text-[13px] font-medium text-ink-2">
+              <div key={d} className="py-2 text-center text-[0.95rem] font-medium text-ink-2">
                 {d}
               </div>
             ))}
@@ -213,7 +213,7 @@ function Row({ label, onHour, children }: { label: string; onHour: boolean; chil
     <>
       <div
         aria-hidden="true"
-        className={cx('pr-1 text-right text-[11px] leading-none text-muted', onHour && 'border-t border-t-line-strong pt-1')}
+        className={cx('pr-1 text-right text-[0.8rem] leading-none text-muted', onHour && 'border-t border-t-line-strong pt-1')}
       >
         {label}
       </div>

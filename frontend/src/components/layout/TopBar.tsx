@@ -48,7 +48,7 @@ export function TopBar({ title, description, back, badge }: TopBarProps) {
     <header className={`flex flex-col gap-1 px-4 pb-2 ${back ? 'pt-2' : 'pt-5'}`}>
       <div className="flex items-center gap-1">
         {back && <BackButton back={back} />}
-        <h1 className="m-0 flex-1 text-[22px] font-bold">{title}</h1>
+        <h1 className="m-0 flex-1 text-[1.5rem] font-bold">{title}</h1>
         {badge}
       </div>
       {description && <p className="m-0 text-sm text-muted">{description}</p>}

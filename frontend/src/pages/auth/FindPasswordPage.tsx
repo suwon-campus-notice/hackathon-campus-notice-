@@ -97,7 +97,7 @@ export function FindPasswordPage() {
         <form onSubmit={submitAnswer} className="flex flex-1 flex-col">
           <Body>
             <Card>
-              <div className="text-[15px] font-medium">{question}</div>
+              <div className="text-[1.05rem] font-medium">{question}</div>
             </Card>
             <TextField
               label="답"

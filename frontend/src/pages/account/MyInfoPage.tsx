@@ -38,7 +38,7 @@ export function MyInfoPage() {
             {rows.map(([label, value], i) => (
               <div key={label} className={`flex min-h-12 items-center justify-between ${i > 0 ? 'border-t border-line' : ''}`}>
                 <dt className="text-sm text-muted">{label}</dt>
-                <dd className="m-0 text-[15px] font-medium">{value}</dd>
+                <dd className="m-0 text-[1.05rem] font-medium">{value}</dd>
               </div>
             ))}
           </dl>
