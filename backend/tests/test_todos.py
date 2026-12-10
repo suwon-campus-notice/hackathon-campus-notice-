@@ -150,3 +150,19 @@ def test_team_delete_removes_goals(make_user, db):
     assert jin.post(url(team, "goals"), json=goal_body("g", [("t", jin.user_id, "2026-12-01", None)])).status_code == 201
     jin.post(url(team, "leave"))
     assert db.query(models.Goal).count() == 0 and db.query(models.Todo).count() == 0
+
+
+def test_sole_leader_leaving_wipes_only_that_team(make_user, db):
+    """팀장 혼자인 팀에서 나가면 그 팀의 모든 데이터가 지워지고, 다른 팀과 내 계정·시간표는 남는다"""
+    from test_schedule import create_vote
+
+    team, (jin, *_) = make_group(make_user, names=("solo_user",))
+    other = jin.post("/api/teams", json={"name": "다른 팀"}).json()
+    jin.post(url(team, "goals"), json=goal_body("g", [("t", jin.user_id, "2026-12-01", None)]))
+    create_vote(jin, team, slots=((2, 15),))
+    jin.put(url(team, "meeting"), json={"day": 2, "start": 15})
+    assert jin.post(url(team, "leave")).status_code == 204
+    for model in (models.Vote, models.VoteOption, models.Ballot, models.Meeting, models.Goal, models.Todo):
+        assert db.query(model).count() == 0, model.__name__
+    assert [t["id"] for t in jin.get("/api/teams").json()] == [other["id"]]
+    assert db.query(models.User).count() == 1
