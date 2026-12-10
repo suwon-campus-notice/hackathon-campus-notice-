@@ -462,10 +462,12 @@ export const teamActions = {
     }
     set({ teams: state.teams.map((t) => (t.id === teamId ? { ...t, leaderId: userId } : t)) })
   },
-  /** 탈퇴. 팀장은 먼저 팀장을 넘겨야 한다(false 반환) */
+  /** 탈퇴. 팀장은 팀원이 남아 있으면 먼저 팀장을 넘겨야 한다(false 반환). 팀장 혼자인 팀은 탈퇴하면 팀이 삭제된다 */
   async leave(teamId: string): Promise<boolean> {
     const me = state.currentUserId ?? ''
-    if (isLeader(state, teamId)) return false
+    const team = state.teams.find((t) => t.id === teamId)
+    const alone = !!team && team.memberIds.length <= 1
+    if (isLeader(state, teamId) && !alone) return false
     if (serverMode) {
       try {
         await call('POST', `teams/${teamId}/leave`)
@@ -475,6 +477,10 @@ export const teamActions = {
         reportError(e)
         return false
       }
+    }
+    if (alone) {
+      set({ teams: state.teams.filter((t) => t.id !== teamId) })
+      return true
     }
     set({ teams: state.teams.map((t) => (t.id === teamId ? { ...t, memberIds: t.memberIds.filter((m) => m !== me) } : t)) })
     return true

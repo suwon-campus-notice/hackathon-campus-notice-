@@ -6,6 +6,42 @@ import { auth } from '../../store'
 
 const linkClass = 'inline-flex min-h-11 items-center px-2 text-sm text-ink-2'
 
+const GUIDE_STEPS = [
+  ['회원가입', '아이디와 비밀번호를 만들어요.'],
+  ['시간표 입력', '내 수업 시간을 입력해요. 비는 시간이 팀 일정 계산에 쓰여요.'],
+  ['팀 만들기·참여', '팀장이 팀을 만들고 초대 링크를 보내면, 팀원은 링크로 들어와요.'],
+  ['겹치는 시간 확인', '팀원 모두가 비는 시간이 한눈에 보여요.'],
+  ['투표로 회의 시간 정하기', '팀장이 후보를 올리고 팀원이 투표해요. 과반이 되면 자동으로 확정돼요.'],
+  ['할 일 관리', '팀장이 목표와 할 일을 나누고, 팀원은 끝나면 완료를 요청해요.'],
+]
+
+function GuidePanel() {
+  return (
+    <section aria-label="사용 방법" className="rounded-card border border-line bg-surface p-4">
+      <ol className="m-0 flex list-none flex-col gap-3 p-0">
+        {GUIDE_STEPS.map(([title, text], i) => (
+          <li key={title} className="flex gap-3">
+            <span
+              aria-hidden
+              className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-bold text-accent-ink"
+            >
+              {i + 1}
+            </span>
+            <div className="flex flex-col gap-0.5">
+              <strong className="text-sm font-bold text-ink">{title}</strong>
+              <span className="text-[13px] leading-relaxed text-muted">{text}</span>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <p className="m-0 mt-4 border-t border-line pt-3 text-[13px] leading-relaxed text-muted">
+        <strong className="font-bold text-ink-2">앱처럼 쓰기</strong> 안드로이드는 크롬 메뉴에서 &quot;홈 화면에 추가&quot;, 아이폰은 사파리 공유 버튼에서
+        &quot;홈 화면에 추가&quot;를 누르세요.
+      </p>
+    </section>
+  )
+}
+
 export function LoginPage() {
   const navigate = useNavigate()
   const [loginId, setLoginId] = useState('')
@@ -13,6 +49,7 @@ export function LoginPage() {
   const [failed, setFailed] = useState(false)
 
   const [busy, setBusy] = useState(false)
+  const [guideOpen, setGuideOpen] = useState(false)
 
   async function submit(e: FormEvent) {
     e.preventDefault()
@@ -80,7 +117,21 @@ export function LoginPage() {
               회원가입
             </Link>
           </p>
+          <button
+            type="button"
+            onClick={() => setGuideOpen((v) => !v)}
+            aria-expanded={guideOpen}
+            aria-controls="login-guide"
+            className="inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-control border-0 bg-transparent px-3 text-sm font-medium text-accent"
+          >
+            사용 방법 {guideOpen ? '접기 ▲' : '보기 ▼'}
+          </button>
         </div>
+        {guideOpen && (
+          <div id="login-guide" className="-mt-6">
+            <GuidePanel />
+          </div>
+        )}
       </div>
     </Screen>
   )
