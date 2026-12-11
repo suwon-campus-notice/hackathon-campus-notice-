@@ -36,8 +36,11 @@ export function TeamHomePage() {
               <Button to={`${base}/vote`}>투표하기</Button>
             </Card>
           ) : vote ? (
-            <Link to={`${base}/schedule`} className="flex flex-col gap-1 rounded-card bg-warn-soft p-4 text-warn-deep no-underline">
-              <span className="font-bold">투표가 끝났어요</span>
+            <Link to={`${base}/schedule`} className="flex items-center gap-2 rounded-card bg-warn-soft p-4 text-warn-deep no-underline">
+              <span className="flex-1 font-bold">투표가 끝났어요</span>
+              <span className="inline-flex min-h-11 items-center justify-center gap-1 rounded-full bg-warn-deep px-4 text-sm font-bold text-white">
+                결과 확인하기 <span aria-hidden="true">›</span>
+              </span>
             </Link>
           ) : meeting ? (
             <Link to={`${base}/schedule`} className="flex flex-col gap-1 rounded-card bg-accent p-4 text-white no-underline">

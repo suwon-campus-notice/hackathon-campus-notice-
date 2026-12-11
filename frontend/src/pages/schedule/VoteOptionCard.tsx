@@ -19,7 +19,7 @@ interface VoteOptionCardProps {
 export function VoteOptionCard({ label, count, teamSize, need, voters, emptyText, check, mine }: VoteOptionCardProps) {
   const id = useId()
   const title = (
-    <span className={cx('flex-1 text-[17px] font-bold', mine ? 'text-accent-ink' : 'text-ink')}>{label}</span>
+    <span className={cx('flex-1 text-[1.15rem] font-bold', mine ? 'text-accent-ink' : 'text-ink')}>{label}</span>
   )
   const body = (
     <>

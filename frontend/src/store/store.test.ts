@@ -53,6 +53,14 @@ describe('팀 규칙', () => {
     expect(getState().teams.find((t) => t.id === 't1')!.memberIds).not.toContain('u1')
   })
 
+  it('팀장 혼자인 팀은 바로 탈퇴되고 팀이 삭제된다', async () => {
+    const t = (await teamActions.create('혼자 팀'))!
+    expect(isLeader(getState(), t.id)).toBe(true)
+    expect(await teamActions.leave(t.id)).toBe(true)
+    expect(getState().teams.find((x) => x.id === t.id)).toBeUndefined()
+    expect(getState().teams.find((x) => x.id === 't1')).toBeDefined() // 다른 팀은 그대로
+  })
+
   it('만료된 초대 링크는 expired 로 알려준다', async () => {
     expect((await teamActions.findByInvite('old123'))?.expired).toBe(true)
     expect((await teamActions.findByInvite('k7Q2xP'))?.expired).toBe(false)

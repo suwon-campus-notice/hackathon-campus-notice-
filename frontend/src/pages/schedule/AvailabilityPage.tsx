@@ -99,14 +99,14 @@ export function AvailabilityPage() {
                   </span>
                 </div>
               </div>
-              <div aria-hidden="true" className="flex justify-between pl-7 pr-10 text-[11px] text-muted">
+              <div aria-hidden="true" className="flex justify-between pl-7 pr-10 text-[0.8rem] text-muted">
                 {[9, 12, 15, 18, 21].map((h) => (
                   <span key={h}>{h}시</span>
                 ))}
               </div>
               {days.map((d) => (
                 <div key={d.day} className="flex h-6 items-center gap-2">
-                  <span className="w-5 text-[13px] font-medium text-ink-2">{DAY_LABELS[d.day]}</span>
+                  <span className="w-5 text-[0.95rem] font-medium text-ink-2">{DAY_LABELS[d.day]}</span>
                   <div
                     className="relative h-5 flex-1 cursor-pointer touch-manipulation overflow-hidden rounded-md bg-soft"
                     onPointerMove={(e) => e.pointerType === 'mouse' && setHover({ day: d.day, slot: slotAt(e) })}
@@ -140,7 +140,7 @@ export function AvailabilityPage() {
 
             <Card className="p-0">
               <details className="group">
-                <summary className="flex min-h-12 cursor-pointer items-center px-4 text-[15px] font-medium">시간표 격자로 자세히 보기</summary>
+                <summary className="flex min-h-12 cursor-pointer items-center px-4 text-[1.05rem] font-medium">시간표 격자로 자세히 보기</summary>
                 <div className="px-3 pb-3" role="group" aria-label="시간표 격자">
                   <div className="grid grid-cols-[24px_repeat(7,minmax(0,1fr))]">
                     <div />
@@ -150,10 +150,10 @@ export function AvailabilityPage() {
                       </div>
                     ))}
                     {Array.from({ length: SPAN * 2 }, (_, i) => (
-                      <GridRow key={i} i={i} cells={days.map((d) => d.slots[i])} total={total} />
+                      <GridRow key={i} i={i} cells={days.map((d) => d.slots[i])} total={total} bests={days.map((d) => d.people)} />
                     ))}
                   </div>
-                  <p className="m-0 mt-2 text-xs text-muted">진한 파랑은 전원 가능, 연한 파랑은 1명만 어려운 시간이에요.</p>
+                  <p className="m-0 mt-2 text-xs text-muted">진한 파랑은 전원 가능, 연한 파랑은 1명만 어려운 시간(또는 그 요일에서 가장 많은 인원이 가능한 시간)이에요.</p>
                 </div>
               </details>
             </Card>
@@ -218,11 +218,11 @@ function SlotDetail({ cell, members }: { cell: Cell | null; members: { free: str
   )
 }
 
-function GridRow({ i, cells, total }: { i: number; cells: number[]; total: number }) {
+function GridRow({ i, cells, total, bests }: { i: number; cells: number[]; total: number; bests: number[] }) {
   const t = WINDOW_START + i / 2
   return (
     <>
-      <div aria-hidden="true" className="pr-1 pt-0.5 text-right text-[10px] leading-none text-muted">
+      <div aria-hidden="true" className="pr-1 pt-0.5 text-right text-[0.75rem] leading-none text-muted">
         {i % 2 === 0 ? t : ''}
       </div>
       {cells.map((count, d) => (
@@ -232,7 +232,7 @@ function GridRow({ i, cells, total }: { i: number; cells: number[]; total: numbe
           className={cx(
             'h-4 border-l border-t border-line',
             i % 2 === 0 ? 'border-t-line-strong' : 'border-t-line',
-            count === total ? 'bg-accent' : count === total - 1 && total > 1 ? 'bg-accent-light' : 'bg-surface',
+            count === total ? 'bg-accent' : count > 0 && (count === bests[d] || (total > 1 && count === total - 1)) ? 'bg-accent-light' : 'bg-surface',
           )}
         />
       ))}
