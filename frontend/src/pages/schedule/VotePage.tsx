@@ -4,7 +4,8 @@ import { Body, BottomActions, Screen, TopBar } from '../../components/layout'
 import { Button, Chip, Notice } from '../../components/ui'
 import { majority, tally } from '../../lib/vote'
 import { getState, scheduleActions, userName } from '../../store'
-import { optionLabel, useMemberTeam } from './scheduleHelpers'
+import { ShareButton } from '../../components/share/ShareButton'
+import { makeVoteImage, optionLabel, useMemberTeam } from './scheduleHelpers'
 import { VoteOptionCard } from './VoteOptionCard'
 
 /** 회의 시간 투표: 복수 선택 → 투표 후에는 내 선택을 파랗게 표시, 수정 가능 */
@@ -101,6 +102,7 @@ export function VotePage() {
               수정
             </Button>
           )}
+          <ShareButton name={`${team.name} 투표 현황`} make={() => makeVoteImage(s, team, vote)} label="투표 현황 이미지로 공유" />
           {canCancel && (
             <Link
               to={`/teams/${team.id}/vote/cancel`}

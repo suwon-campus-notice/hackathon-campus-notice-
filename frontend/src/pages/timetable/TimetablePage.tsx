@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom'
 import { Body, BottomActions, MainTabBar, Screen, Segmented, TopBar } from '../../components/layout'
 import { Button, cx } from '../../components/ui'
 import { formatHour, timetableEndHour } from '../../lib/format'
+import { ShareButton } from '../../components/share/ShareButton'
+import { timetableImage } from '../../lib/shareImage'
 import { freeSegments } from '../../lib/timetable'
 import { currentUser, timetableActions, useAppState } from '../../store'
 import { DAY_LABELS, type Day, type TimetableEntry } from '../../types'
@@ -201,6 +203,7 @@ export function TimetablePage() {
         </p>
       </Body>
       <BottomActions>
+        <ShareButton name={`${me?.name ?? '내'} 시간표`} make={() => timetableImage(me?.name ?? '내', entries)} label="시간표 이미지로 공유" />
         <Button to="/teams">저장하기</Button>
       </BottomActions>
     </Screen>

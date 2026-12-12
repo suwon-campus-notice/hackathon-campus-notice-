@@ -5,7 +5,9 @@ import { formatHour } from '../../lib/format'
 import { majority, singleTopOption, tally } from '../../lib/vote'
 import { scheduleActions, userName } from '../../store'
 import { DAY_LABELS } from '../../types'
-import { optionLabel, useMemberTeam } from './scheduleHelpers'
+import { ShareButton } from '../../components/share/ShareButton'
+import { meetingImage } from '../../lib/shareImage'
+import { makeVoteImage, optionLabel, useMemberTeam } from './scheduleHelpers'
 import { VoteOptionCard } from './VoteOptionCard'
 
 /** 팀 일정 탭: 투표 진행 / 마감 / 확정 / 없음 상태를 보여준다 */
@@ -45,6 +47,7 @@ export function SchedulePage() {
             emptyText="아무도 고르지 않았어요"
           />
         ))}
+        <ShareButton name={`${team.name} 투표 결과`} make={() => makeVoteImage(s, team, vote)} label="투표 결과 이미지로 공유" />
         {leader ? (
           <div className="flex flex-col gap-2">
             {topOption && (
@@ -108,6 +111,13 @@ export function SchedulePage() {
               {teamSize}명 중 {meeting.votes}명이 선택했어요
             </span>
           </Card>
+        )}
+        {!vote && meeting && (
+          <ShareButton
+            name={`${team.name} 회의 시간`}
+            make={() => meetingImage(team.name, meeting.day, meeting.start, meeting.votes, teamSize)}
+            label="확정 시간 이미지로 공유"
+          />
         )}
         {!vote && meeting && leader && (
           <Button variant="secondary" to={`${base}/meeting/change`}>
